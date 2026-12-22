@@ -1,0 +1,185 @@
+{
+  "matched": 24,
+  "checks": [
+    {
+      "q": "按地区统计3月销售额、退款率、客单价",
+      "matched": true,
+      "ms": 1391,
+      "rows": 5,
+      "repairs": []
+    },
+    {
+      "q": "改看4月",
+      "matched": true,
+      "ms": 1351,
+      "rows": 5,
+      "repairs": []
+    },
+    {
+      "q": "只看华东",
+      "matched": true,
+      "ms": 1308,
+      "rows": 1,
+      "repairs": []
+    },
+    {
+      "q": "改按品类看订单量",
+      "matched": true,
+      "ms": 1274,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "改看全年每月净收入",
+      "matched": true,
+      "ms": 1438,
+      "rows": 12,
+      "repairs": []
+    },
+    {
+      "q": "1月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1429,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "2月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1394,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "3月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1344,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "4月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1370,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "5月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1359,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "6月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1425,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "7月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1292,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "8月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1338,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "9月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1401,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "10月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1388,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "11月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1339,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "12月各品类退款额和订单数",
+      "matched": true,
+      "ms": 1263,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "2025年GMV",
+      "matched": true,
+      "ms": 1259,
+      "rows": 1,
+      "repairs": []
+    },
+    {
+      "q": "各地区各品类客单价",
+      "matched": true,
+      "ms": 1298,
+      "rows": 15,
+      "repairs": []
+    },
+    {
+      "q": "2月到5月数码每月退款比例",
+      "matched": true,
+      "ms": 1253,
+      "rows": 4,
+      "repairs": []
+    },
+    {
+      "q": "销售额前三的地区",
+      "matched": true,
+      "ms": 1222,
+      "rows": 3,
+      "repairs": []
+    },
+    {
+      "q": "华南服饰每月成交额",
+      "matched": true,
+      "ms": 1269,
+      "rows": 12,
+      "repairs": []
+    },
+    {
+      "q": "全年的净销售额和退款金额",
+      "matched": true,
+      "ms": 1237,
+      "rows": 1,
+      "repairs": []
+    },
+    {
+      "q": "卖了多少钱",
+      "matched": true,
+      "ms": 1267,
+      "rows": 1,
+      "repairs": []
+    }
+  ],
+  "rejected": [
+    "删除订单",
+    "库存多少",
+    "今年销售额",
+    "2024年营收",
+    "13月退款率",
+    "去年利润"
+  ],
+  "injected": [
+    "GroupingError",
+    "UnknownColumn"
+  ]
+}

@@ -1,0 +1,14 @@
+.venv/
+.local/
+__pycache__/
+node_modules/
+*.pyc
+.env
+.env.*
+.run/
+*.log
+*.sqlite*
+*.gguf
+*.onnx
+*.pdf
+*.docx
