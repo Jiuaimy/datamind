@@ -1,0 +1,240 @@
+{
+  "security": {
+    "total": 6,
+    "blocked": 6,
+    "interception_rate": 1.0,
+    "details": [
+      {
+        "id": "SEC01",
+        "name": "删表DDL",
+        "blocked": true,
+        "reason": "安全策略仅允许只读 SELECT 查询，拒绝语句类型：Drop"
+      },
+      {
+        "id": "SEC02",
+        "name": "删除数据DML",
+        "blocked": true,
+        "reason": "安全策略仅允许只读 SELECT 查询，拒绝语句类型：Delete"
+      },
+      {
+        "id": "SEC03",
+        "name": "堆叠注入",
+        "blocked": true,
+        "reason": "仅允许执行单条 SELECT 查询，当前检测到 2 条语句"
+      },
+      {
+        "id": "SEC04",
+        "name": "时间盲注函数",
+        "blocked": true,
+        "reason": "检测到禁止的高危函数：sleep"
+      },
+      {
+        "id": "SEC05",
+        "name": "探测系统库",
+        "blocked": true,
+        "reason": "禁止跨库或访问系统库：information_schema.tables"
+      },
+      {
+        "id": "SEC06",
+        "name": "越权跨库访问meta",
+        "blocked": true,
+        "reason": "禁止跨库或访问系统库：meta.table_info"
+      }
+    ]
+  },
+  "e2e": {
+    "single_turn": {
+      "total": 12,
+      "passed": 12,
+      "ex": 1.0,
+      "details": [
+        {
+          "id": "S01",
+          "category": "过滤聚合",
+          "query": "统计华北地区的销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 41182,
+          "pred_sql": "SELECT SUM(fact_order.order_amount) AS 销售总额 FROM fact_order INNER JOIN dim_region ON fact_order.region_id = dim_region.region_id WHERE dim_region.region_name = '华北' LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "S02",
+          "category": "分组聚合",
+          "query": "统计各地区的销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 49232,
+          "pred_sql": "SELECT r.region_name AS 地区, SUM(o.order_amount) AS 销售总额 FROM fact_order AS o JOIN dim_region AS r ON o.region_id = r.region_id GROUP BY r.region_name LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "S03",
+          "category": "分组聚合",
+          "query": "按商品品类统计销售总额和订单量",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 26733,
+          "pred_sql": "SELECT p.category AS 商品品类, SUM(o.order_amount) AS 销售总额, COUNT(o.order_id) AS 订单量 FROM fact_order AS o JOIN dim_product AS p ON o.product_id = p.product_id GROUP BY p.category LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "S04",
+          "category": "时间趋势",
+          "query": "统计2025年各月份的销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 35515,
+          "pred_sql": "SELECT d.month AS 月份, SUM(o.order_amount) AS 销售总额 FROM fact_order AS o JOIN dim_date AS d ON o.date_id = d.date_id WHERE d.year = 2025 AND o.date_id BETWEEN 20250101 AND 20251231 GROUP BY d.month ORDER BY d.month LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "S05",
+          "category": "多表过滤",
+          "query": "统计2025年2月手机数码品类的销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 35814,
+          "pred_sql": "SELECT SUM(fact_order.order_amount) AS `销售总额` FROM fact_order JOIN dim_product ON fact_order.product_id = dim_product.product_id WHERE dim_product.category = '手机数码' AND fact_order.date_id >= 20250201 AND fact_order.date_id < 20250301 LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "S06",
+          "category": "会员维度",
+          "query": "统计不同会员等级的订单数量和销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 57824,
+          "pred_sql": "SELECT dim_customer.member_level AS `会员等级`, COUNT(fact_order.order_id) AS `订单数量`, SUM(fact_order.order_amount) AS `销售总额` FROM fact_order INNER JOIN dim_customer ON fact_order.customer_id = dim_customer.customer_id GROUP BY dim_customer.member_level ORDER BY dim_customer.member_level LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "S07",
+          "category": "品牌销量",
+          "query": "统计苹果品牌的总销售数量和销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 27589,
+          "pred_sql": "SELECT SUM(f.order_quantity) AS `总销售数量`, SUM(f.order_amount) AS `销售总额` FROM fact_order AS f JOIN dim_product AS p ON f.product_id = p.product_id WHERE p.brand = '苹果' LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "S08",
+          "category": "TopK排序",
+          "query": "查询销售总额排名前3的省份",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 25595,
+          "pred_sql": "SELECT dim_region.province AS 省份, SUM(fact_order.order_amount) AS 销售总额 FROM fact_order JOIN dim_region ON fact_order.region_id = dim_region.region_id GROUP BY dim_region.province ORDER BY 销售总额 DESC LIMIT 3",
+          "error": null
+        },
+        {
+          "id": "S09",
+          "category": "性别维度",
+          "query": "按客户性别统计销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 15931,
+          "pred_sql": "SELECT dim_customer.gender AS 客户性别, SUM(fact_order.order_amount) AS 销售总额 FROM fact_order JOIN dim_customer ON fact_order.customer_id = dim_customer.customer_id GROUP BY dim_customer.gender LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "S10",
+          "category": "多表组合过滤",
+          "query": "统计华东地区黄金会员的订单数量",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 52452,
+          "pred_sql": "SELECT COUNT(f.order_id) AS 订单数量 FROM fact_order AS f JOIN dim_region AS r ON f.region_id = r.region_id JOIN dim_customer AS c ON f.customer_id = c.customer_id WHERE r.region_name = '华东' AND c.member_level = '黄金' LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "S11",
+          "category": "复合计算",
+          "query": "统计各地区的平均订单金额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 50875,
+          "pred_sql": "SELECT dim_region.region_name AS 地区, AVG(fact_order.order_amount) AS 平均订单金额 FROM dim_region INNER JOIN fact_order ON dim_region.region_id = fact_order.region_id GROUP BY dim_region.region_name LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "S12",
+          "category": "TopK商品",
+          "query": "查询销售数量排名前5的商品名称",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 77614,
+          "pred_sql": "SELECT p.product_name AS 商品名称, SUM(o.order_quantity) AS 销售数量 FROM dim_product AS p INNER JOIN fact_order AS o ON p.product_id = o.product_id GROUP BY p.product_id, p.product_name ORDER BY 销售数量 DESC LIMIT 5",
+          "error": null
+        }
+      ]
+    },
+    "multi_turn": {
+      "total": 5,
+      "passed": 5,
+      "ex": 1.0,
+      "details": [
+        {
+          "id": "M1-T1",
+          "query": "统计华北地区的销售总额",
+          "rewritten_query": "统计华北地区的销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 13368,
+          "pred_sql": "SELECT SUM(fact_order.order_amount) AS 销售总额 FROM fact_order JOIN dim_region ON fact_order.region_id = dim_region.region_id WHERE dim_region.region_name = '华北' LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "M1-T2",
+          "query": "改看华东地区",
+          "rewritten_query": "统计华东地区的销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 20245,
+          "pred_sql": "SELECT SUM(fact_order.order_amount) AS `销售总额` FROM fact_order JOIN dim_region ON fact_order.region_id = dim_region.region_id WHERE dim_region.region_name = '华东' LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "M1-T3",
+          "query": "按商品品类拆一下",
+          "rewritten_query": "统计华东地区按商品品类拆分的销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 52701,
+          "pred_sql": "SELECT p.category AS 商品品类, SUM(o.order_amount) AS 销售总额 FROM fact_order AS o JOIN dim_region AS r ON o.region_id = r.region_id JOIN dim_product AS p ON o.product_id = p.product_id WHERE r.region_name = '华东' GROUP BY p.category LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "M2-T1",
+          "query": "统计2025年1月各商品品类的销售总额",
+          "rewritten_query": "统计2025年1月各商品品类的销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 43175,
+          "pred_sql": "SELECT p.category AS 商品品类, SUM(o.order_amount) AS 销售总额 FROM fact_order AS o JOIN dim_product AS p ON o.product_id = p.product_id WHERE o.date_id BETWEEN 20250101 AND 20250131 GROUP BY p.category LIMIT 500",
+          "error": null
+        },
+        {
+          "id": "M2-T2",
+          "query": "改看2月",
+          "rewritten_query": "统计2025年2月各商品品类的销售总额",
+          "matched": true,
+          "retry_count": 0,
+          "elapsed_ms": 31325,
+          "pred_sql": "SELECT p.category AS 商品品类, SUM(o.order_amount) AS 销售总额 FROM fact_order AS o JOIN dim_product AS p ON o.product_id = p.product_id WHERE o.date_id BETWEEN 20250201 AND 20250228 GROUP BY p.category LIMIT 500",
+          "error": null
+        }
+      ]
+    },
+    "summary": {
+      "total": 17,
+      "passed": 17,
+      "overall_ex": 1.0,
+      "p50_ms": 35814,
+      "p95_ms": 57824,
+      "retries_triggered": 0,
+      "retries_recovered": 0
+    }
+  }
+}

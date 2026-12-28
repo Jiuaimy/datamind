@@ -1,3 +1,0 @@
-* text=auto eol=lf
-holdout.txt -text whitespace=cr-at-eol
-generalization.txt -text whitespace=cr-at-eol

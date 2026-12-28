@@ -1,77 +1,94 @@
-# DataMind · 电商经营问数
+# DataMind | 电商数仓智能问数 Agent（Text-to-SQL）
 
-用中文查询销售额、退款率、客单价等指标，支持连续追问、查看 SQL、切换图表和导出 CSV。项目使用 2025 年的合成订单，可在本机复现。
+面向电商运营与数据分析场景的多轮 Text-to-SQL 智能问数系统，支持中文自然语言提问、三库元数据混合召回、多表 JOIN 聚合 SQL 生成与双层安全校验、多轮追问改写、流式图表可视化展示及自动化 EX 评测。
 
-**Python · FastAPI · LangGraph · PostgreSQL · SQLGlot · Qwen2.5 · ECharts**
+## 系统架构
 
-## 试一遍
-
-1. 输入「按地区统计 3 月销售额、退款率、客单价」。
-2. 追问「改看 4 月」与「只看华东」，分别验证月份替换与地区筛选。
-3. 输入「改按品类看订单量」，查看分组变更后的表格、图表和 SQL。
-
-## 架构
-
-~~~mermaid
+```mermaid
 flowchart LR
-  U["中文问题与会话"] --> F["字段召回"]
-  U --> M["指标召回"]
-  U --> K["取值召回"]
-  F --> P["目录约束的查询计划"]
-  M --> P
-  K --> P
-  P --> G{"计划明确？"}
-  G -->|是| C["按白名单编译聚合 SQL"]
-  G -->|歧义| Q["Qwen 输出结构化计划"]
-  Q --> C
-  C --> V["SQLGlot 校验与 EXPLAIN"]
-  V --> S[("PostgreSQL 只读业务视图")]
-  S --> T["表格、图表及 CSV"]
-  V -->|可修复错误| R["有限重编译"]
-  R --> V
-~~~
+    U[用户提问 / 多轮追问] --> RW[rewrite_query 多轮改写]
+    RW --> KW[extract_keywords 关键词抽取]
+    KW --> RC[Qdrant 字段向量召回]
+    KW --> RM[Qdrant 指标向量召回]
+    KW --> RV[Elasticsearch IK 取值召回]
+    RC & RM & RV --> MG[merge_retrieved_info 元数据补全]
+    MG --> FT[filter_table 候选表过滤]
+    MG --> FM[filter_metric 候选指标过滤]
+    FT & FM --> EX[add_extra_context 方言/日期上下文]
+    EX --> GEN[generate_sql 多表 SQL 生成]
+    GEN --> VAL[validate_sql SQLGlot AST + EXPLAIN]
+    VAL -->|校验失败且未超上限| COR[correct_sql SQL 修正]
+    COR --> VAL
+    VAL -->|校验通过| RUN[run_sql 超时/行数受控执行]
+    RUN --> UI[SSE 流式进度 / 表格 / 图表 / CSV]
+```
 
-- [查询编排](app.py)将筛选、分组和追问状态分别解析。明确计划直接编译，歧义再调用模型。
-- [指标目录](catalog.py)统一实付销售额、净销售额及退款率等业务口径。[种子脚本](seed.sql)生成 12,000 单与 11,077 笔支付，按订单汇总退款，避免多笔退款重复计数。
-- [独立结果校验](evaluate.py)从基础事实表重新计算数值，用 Decimal 和预期顺序核对 SQL 输出。执行角色仅能查询 `sales` 业务视图，单条查询限时 3 秒。
+## 核心特性
 
-## Windows 快速开始
+* **三库元数据知识库与混合检索**：基于 MySQL（数仓 `dw` + 元数据 `meta` 双库）、Qdrant（`BAAI/bge-large-zh-v1.5` 字段/指标语义向量）与 Elasticsearch（IK 分词字段取值索引）实现字段、指标、取值三路并行召回，解决中文字段定位难与口径漂移问题。
+* **SQL 双层安全护栏与有界自修正闭环**：在 `EXPLAIN` 之前引入 [app/core/sql_guard.py](app/core/sql_guard.py)（基于 SQLGlot AST），强制单条只读 `SELECT/UNION/CTE`，拦截 DML/DDL、堆叠注入、高危系统函数（`SLEEP`/`LOAD_FILE` 等）及跨库访问，校验物理表白名单并自动注入 `LIMIT 500`；重构 `validate_sql <-> correct_sql` 有界重试闭环（上限 2 次），并叠加 MySQL `max_execution_time` 超时保护。
+* **多轮追问改写与全栈交互可视化**：基于 [app/core/session_store.py](app/core/session_store.py)（线程安全 LRU 会话存储）与 [app/agent/nodes/rewrite_query.py](app/agent/nodes/rewrite_query.py) 实现首轮零开销透传、多轮结合历史 SQL 消解指代并继承条件（如“改看华东地区”“按商品品类拆一下”）；React 前端支持 `session_id` 透传、改写提示、安全 SQL 预览、表格/柱状图/折线图切换及 UTF-8 BOM CSV 导出。
+* **自动化量化评测与离线单测**：提供黄金评测集 [eval/benchmark.json](eval/benchmark.json) 与动态核算评测脚本 [eval/run_eval.py](eval/run_eval.py)，通过真实执行标准 SQL 与列名无关多重集比对验证 Execution Accuracy（EX）。
 
-准备 Python 3.13、Node.js 24、PowerShell 7，以及本地 [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) 和 [Qwen2.5-1.5B-Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF)。在单独终端启动模型，按实际位置替换文件路径。
+## 实测评测结果
 
-~~~powershell
-llama-server.exe -m qwen2.5-1.5b-instruct-q4_k_m.gguf --alias obs-qwen --host 127.0.0.1 --port 8785 -c 16384 --jinja
-~~~
+详见 [eval/eval_report.json](eval/eval_report.json)：
 
-在仓库根目录执行。
+| 评测项 | 实测结果 | 说明 |
+| :--- | :--- | :--- |
+| SQLGlot 静态安全拦截 | **6 / 6 (100.0%)** | 覆盖 DDL、DML、堆叠注入、时间盲注、系统库、越权跨库 |
+| 单轮 Execution Accuracy (EX) | **12 / 12 (100.0%)** | 覆盖多表 JOIN、分组聚合、时间区间过滤、TopK 排序 |
+| 多轮追问 EX | **5 / 5 (100.0%)** | 含 3 轮连续追问与跨月条件继承 |
+| 核心护栏与路由单测 | **10 / 10 (100.0%)** | `tests/test_sql_guard.py` + `tests/test_session_and_graph.py` |
 
-~~~powershell
-py -3.13 -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
-npm ci --ignore-scripts
-.venv/Scripts/python.exe install_pg.py
-pwsh -File Start.ps1
-~~~
+## 技术栈
 
-打开 [DataMind](http://127.0.0.1:8092/)。首次启动会生成本地合成数据，PostgreSQL 使用回环端口 55439。已有 PostgreSQL 17 本地二进制时，可设置 `DATAMIND_PG_BIN` 后跳过下载步骤。查询会话保存在应用进程中，重启后重新创建。查询结果最多返回 200 行。
+* **后端与编排**：Python 3.14 / FastAPI / LangGraph / LangChain / SQLAlchemy (asyncmy) / SQLGlot
+* **存储与检索**：MySQL 8.0 / Qdrant / Elasticsearch 8 + IK / TEI (`BAAI/bge-large-zh-v1.5`)
+* **前端与部署**：React / TypeScript / Vite / Tailwind CSS / Docker Compose
 
-## 评测
+## 快速启动
 
-| 场景 | 修改前 | 修改后 |
-| --- | ---: | ---: |
-| 原冻结百题综合通过 | 81/100 | **100/100** |
-| 其中查数结果匹配 | 68/85 | **85/85** |
-| 新增同域冻结题综合通过 | 13/30 | **30/30** |
-| 原百题端到端 P50 / P95 | 1415.5 / 2079 ms | **78 / 190 ms** |
+### 1. 环境准备与依赖安装
 
-总通过包含查数、拒答与澄清。两套题共享合成数据和指标口径，新题用于验证同类表达。延迟为本机串行 HTTP 实测，含规则路径和拒答，未做并发压测。详见 [评测口径与错误归因](docs/evaluation.md)。
+```bash
+cp .env.example .env
+# 在 .env 中填写 LLM_API_KEY
+uv sync
+```
 
-~~~powershell
-.venv/Scripts/python.exe verify_stage.py 4 --regression
-.venv/Scripts/python.exe compare_revision.py after
-~~~
+### 2. 下载 Embedding 模型并启动 Docker 基础服务
 
-前者核对并行召回、模型兜底、页面与 24 条数值回归。后者验证题集哈希并复跑冻结百题和新 30 题。
+```bash
+uv run hf download BAAI/bge-large-zh-v1.5 --local-dir docker/embedding/bge-large-zh-v1.5
+docker compose -f docker/docker-compose.yaml up -d
+```
 
-三路并行元数据召回参考 [shopkeeper-agent](https://github.com/didilili/shopkeeper-agent)。DataMind 使用别名和字符二元组匹配，并独立实现受约束 SQL 编译、只读执行和结果校验。
+### 3. 构建三库元数据知识库
 
+```bash
+uv run python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
+```
+
+### 4. 启动后端与前端
+
+```bash
+# 启动 FastAPI（默认 8000 端口）
+uv run uvicorn main:app --host 127.0.0.1 --port 8000
+
+# 启动 React 前端（默认 5173 端口）
+cd frontend && npm install && npm run dev
+```
+
+### 5. 运行单测与评测
+
+```bash
+# 离线单测（无需启动 Docker）
+uv run python -m unittest discover -s tests -v
+
+# 离线安全护栏评测
+uv run python -m eval.run_eval --security-only
+
+# 端到端 EX 评测（需启动 Docker 与配置 LLM_API_KEY）
+uv run python -m eval.run_eval
+```

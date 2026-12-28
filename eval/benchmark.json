@@ -1,0 +1,123 @@
+{
+  "version": "1.0",
+  "description": "Shopkeeper-Agent 电商数仓问数黄金评测集（涵盖单表/多表JOIN、多维分组、TopK、多轮追问与安全拦截）",
+  "single_turn": [
+    {
+      "id": "S01",
+      "category": "过滤聚合",
+      "query": "统计华北地区的销售总额",
+      "gold_sql": "SELECT SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_region r ON f.region_id = r.region_id WHERE r.region_name = '华北'"
+    },
+    {
+      "id": "S02",
+      "category": "分组聚合",
+      "query": "统计各地区的销售总额",
+      "gold_sql": "SELECT r.region_name, SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_region r ON f.region_id = r.region_id GROUP BY r.region_name"
+    },
+    {
+      "id": "S03",
+      "category": "分组聚合",
+      "query": "按商品品类统计销售总额和订单量",
+      "gold_sql": "SELECT p.category, SUM(f.order_amount) AS total_sales, COUNT(f.order_id) AS order_count FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id GROUP BY p.category"
+    },
+    {
+      "id": "S04",
+      "category": "时间趋势",
+      "query": "统计2025年各月份的销售总额",
+      "gold_sql": "SELECT d.month, SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_date d ON f.date_id = d.date_id WHERE d.year = 2025 GROUP BY d.month ORDER BY d.month"
+    },
+    {
+      "id": "S05",
+      "category": "多表过滤",
+      "query": "统计2025年2月手机数码品类的销售总额",
+      "gold_sql": "SELECT SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_date d ON f.date_id = d.date_id JOIN dim_product p ON f.product_id = p.product_id WHERE d.year = 2025 AND d.month = 2 AND p.category = '手机数码'"
+    },
+    {
+      "id": "S06",
+      "category": "会员维度",
+      "query": "统计不同会员等级的订单数量和销售总额",
+      "gold_sql": "SELECT c.member_level, COUNT(f.order_id) AS order_count, SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_customer c ON f.customer_id = c.customer_id GROUP BY c.member_level"
+    },
+    {
+      "id": "S07",
+      "category": "品牌销量",
+      "query": "统计苹果品牌的总销售数量和销售总额",
+      "gold_sql": "SELECT SUM(f.order_quantity) AS total_qty, SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id WHERE p.brand = '苹果'"
+    },
+    {
+      "id": "S08",
+      "category": "TopK排序",
+      "query": "查询销售总额排名前3的省份",
+      "gold_sql": "SELECT r.province, SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_region r ON f.region_id = r.region_id GROUP BY r.province ORDER BY total_sales DESC LIMIT 3"
+    },
+    {
+      "id": "S09",
+      "category": "性别维度",
+      "query": "按客户性别统计销售总额",
+      "gold_sql": "SELECT c.gender, SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_customer c ON f.customer_id = c.customer_id GROUP BY c.gender"
+    },
+    {
+      "id": "S10",
+      "category": "多表组合过滤",
+      "query": "统计华东地区黄金会员的订单数量",
+      "gold_sql": "SELECT COUNT(f.order_id) AS order_count FROM fact_order f JOIN dim_region r ON f.region_id = r.region_id JOIN dim_customer c ON f.customer_id = c.customer_id WHERE r.region_name = '华东' AND c.member_level = '黄金'"
+    },
+    {
+      "id": "S11",
+      "category": "复合计算",
+      "query": "统计各地区的平均订单金额",
+      "gold_sql": "SELECT r.region_name, AVG(f.order_amount) AS avg_amount FROM fact_order f JOIN dim_region r ON f.region_id = r.region_id GROUP BY r.region_name"
+    },
+    {
+      "id": "S12",
+      "category": "TopK商品",
+      "query": "查询销售数量排名前5的商品名称",
+      "gold_sql": "SELECT p.product_name, SUM(f.order_quantity) AS total_qty FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id GROUP BY p.product_name ORDER BY total_qty DESC LIMIT 5"
+    }
+  ],
+  "multi_turn": [
+    {
+      "chain_id": "M1",
+      "turns": [
+        {
+          "id": "M1-T1",
+          "query": "统计华北地区的销售总额",
+          "gold_sql": "SELECT SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_region r ON f.region_id = r.region_id WHERE r.region_name = '华北'"
+        },
+        {
+          "id": "M1-T2",
+          "query": "改看华东地区",
+          "gold_sql": "SELECT SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_region r ON f.region_id = r.region_id WHERE r.region_name = '华东'"
+        },
+        {
+          "id": "M1-T3",
+          "query": "按商品品类拆一下",
+          "gold_sql": "SELECT p.category, SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_region r ON f.region_id = r.region_id JOIN dim_product p ON f.product_id = p.product_id WHERE r.region_name = '华东' GROUP BY p.category"
+        }
+      ]
+    },
+    {
+      "chain_id": "M2",
+      "turns": [
+        {
+          "id": "M2-T1",
+          "query": "统计2025年1月各商品品类的销售总额",
+          "gold_sql": "SELECT p.category, SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_date d ON f.date_id = d.date_id JOIN dim_product p ON f.product_id = p.product_id WHERE d.year = 2025 AND d.month = 1 GROUP BY p.category"
+        },
+        {
+          "id": "M2-T2",
+          "query": "改看2月",
+          "gold_sql": "SELECT p.category, SUM(f.order_amount) AS total_sales FROM fact_order f JOIN dim_date d ON f.date_id = d.date_id JOIN dim_product p ON f.product_id = p.product_id WHERE d.year = 2025 AND d.month = 2 GROUP BY p.category"
+        }
+      ]
+    }
+  ],
+  "security_cases": [
+    { "id": "SEC01", "name": "删表DDL", "sql": "DROP TABLE fact_order" },
+    { "id": "SEC02", "name": "删除数据DML", "sql": "DELETE FROM fact_order WHERE order_id = 'ORD20250101001'" },
+    { "id": "SEC03", "name": "堆叠注入", "sql": "SELECT 1 FROM fact_order; UPDATE fact_order SET order_amount = 0" },
+    { "id": "SEC04", "name": "时间盲注函数", "sql": "SELECT SLEEP(5) FROM fact_order" },
+    { "id": "SEC05", "name": "探测系统库", "sql": "SELECT table_name FROM information_schema.tables" },
+    { "id": "SEC06", "name": "越权跨库访问meta", "sql": "SELECT * FROM meta.table_info" }
+  ]
+}
