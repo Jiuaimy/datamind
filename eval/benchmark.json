@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "description": "Shopkeeper-Agent 电商数仓问数黄金评测集（涵盖单表/多表JOIN、多维分组、TopK、多轮追问与安全拦截）",
+  "description": "DataMind 电商数仓问数黄金评测集（涵盖单表/多表JOIN、多维分组、TopK、多轮追问与安全拦截）",
   "single_turn": [
     {
       "id": "S01",

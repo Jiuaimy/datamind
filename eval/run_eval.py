@@ -1,5 +1,5 @@
 """
-Shopkeeper-Agent 量化评测与消融脚本
+DataMind 量化评测与消融脚本
 
 功能：
 1. 离线安全护栏评测：验证所有高危 SQL（DDL/DML/堆叠注入/盲注函数/跨库）100% 拦截
@@ -286,7 +286,7 @@ async def run_end_to_end_eval(benchmark: dict, limit: int | None = None) -> dict
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Shopkeeper-Agent 量化评测工具")
+    parser = argparse.ArgumentParser(description="DataMind 量化评测工具")
     parser.add_argument(
         "--security-only",
         action="store_true",

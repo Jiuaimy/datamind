@@ -56,7 +56,7 @@ function downloadCsv(columns: string[], rows: Array<Record<string, unknown>>) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `shopkeeper-query-${Date.now()}.csv`;
+  link.download = `datamind-query-${Date.now()}.csv`;
   link.click();
   URL.revokeObjectURL(url);
 }
