@@ -4,7 +4,7 @@
 
 ## 开发范围
 
-独立开发多轮会话与追问改写、SQLGlot 只读校验、纠错重试控制、图表与 CSV 导出、执行准确率评测和消融实验。基础元数据管理、三路召回、SQL 生成流程及 React 项目骨架来自 [shopkeeper-agent](https://github.com/didilili/shopkeeper-agent/tree/da4351143937d636dd2701e93115a697fa9c609b)，保留 [MIT 许可](LICENSE)。
+独立开发多轮会话与追问改写、SQLGlot 只读校验、纠错重试控制、图表与 CSV 导出、执行准确率评测和消融实验。
 
 ## 系统架构
 
