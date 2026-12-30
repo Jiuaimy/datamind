@@ -2,6 +2,10 @@
 
 面向电商运营与数据分析场景的多轮 Text-to-SQL 智能问数系统，支持中文自然语言提问、三库元数据混合召回、多表 JOIN 聚合 SQL 生成与双层安全校验、多轮追问改写、流式图表可视化展示及自动化 EX 评测。
 
+## 开发范围
+
+独立开发多轮会话与追问改写、SQLGlot 只读校验、纠错重试控制、图表与 CSV 导出、执行准确率评测和消融实验。基础元数据管理、三路召回、SQL 生成流程及 React 项目骨架来自 [shopkeeper-agent](https://github.com/didilili/shopkeeper-agent/tree/da4351143937d636dd2701e93115a697fa9c609b)，保留 [MIT 许可](LICENSE)。
+
 ## 系统架构
 
 ```mermaid
@@ -32,14 +36,18 @@ flowchart LR
 
 ## 实测评测结果
 
-详见 [eval/eval_report.json](eval/eval_report.json)：
+[消融脚本](eval/run_ablation.py)在同一套[题集](eval/benchmark.json)上比较不同配置。[逐题摘要](eval/ablation_summary.json)保留候选表、模型用量、耗时和执行结果匹配情况。
 
-| 评测项 | 实测结果 | 说明 |
-| :--- | :--- | :--- |
-| SQLGlot 静态安全拦截 | **6 / 6 (100.0%)** | 覆盖 DDL、DML、堆叠注入、时间盲注、系统库、越权跨库 |
-| 单轮 Execution Accuracy (EX) | **12 / 12 (100.0%)** | 覆盖多表 JOIN、分组聚合、时间区间过滤、TopK 排序 |
-| 多轮追问 EX | **5 / 5 (100.0%)** | 含 3 轮连续追问与跨月条件继承 |
-| 核心护栏与路由单测 | **10 / 10 (100.0%)** | `tests/test_sql_guard.py` + `tests/test_session_and_graph.py` |
+| 实验 | 基线 | 对照 | 结论与限制 |
+| --- | --- | --- | --- |
+| 12 道单轮题 | 全量 Schema，平均 5 张表 | 召回后过滤，平均 2.08 张表 | SQL 生成平均输入从 3069.75 降至 1061.92 tokens，减少 65.41% |
+| 单轮 EX | 11/12 | 10/12 | 本次输入缩短，执行准确率下降 |
+| 三路召回平均耗时 | 串行 55.08 s | 并行 42.45 s | 含云端关键词扩展，12 题中 9 题更快 |
+| 两组多轮对话 | 关闭改写 2/4 | 开启改写 4/4 | 仅计两组均完成的 4 轮（含首轮），M1-T3 遇到 HTTP 429，未计入 |
+| 静态风险样例 | 简单正则 5/6 | AST 6/6 | 仅代表这 6 个样例 |
+| 故障 SQL | 注入 6 例 | 修复 5 例 | 平均重试 0.83 次，错误关联条件可通过 EXPLAIN，仍需结果比对 |
+
+[早期独立运行](eval/eval_report.json)曾取得单轮 12/12、多轮 5/5。模型输出存在波动，跨批次分数不混用。消融会产生模型调用费用，完整提示词与原始响应仅保存在本机。
 
 ## 技术栈
 
@@ -53,7 +61,7 @@ flowchart LR
 
 ```bash
 cp .env.example .env
-# 在 .env 中填写 LLM_API_KEY
+# 在 .env 中填写 LLM_API_KEY、DATAMIND_DB_PASSWORD 和 DATAMIND_ROOT_PASSWORD（两个独立密码）
 uv sync
 ```
 
@@ -61,8 +69,10 @@ uv sync
 
 ```bash
 uv run hf download BAAI/bge-large-zh-v1.5 --local-dir docker/embedding/bge-large-zh-v1.5
-docker compose -f docker/docker-compose.yaml up -d
+docker compose --env-file .env -f docker/docker-compose.yaml up -d
 ```
+
+新卷初始化账号为 `datamind`。已有 MySQL 卷请在 `.env` 指定原 `DATAMIND_DB_USER` 和对应密码，初始化脚本不会重置现有账户。
 
 ### 3. 构建三库元数据知识库
 
@@ -77,7 +87,7 @@ uv run python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
 uv run uvicorn main:app --host 127.0.0.1 --port 8000
 
 # 启动 React 前端（默认 5173 端口）
-cd frontend && npm install && npm run dev
+cd frontend && pnpm install --frozen-lockfile && pnpm dev
 ```
 
 ### 5. 运行单测与评测
@@ -91,4 +101,7 @@ uv run python -m eval.run_eval --security-only
 
 # 端到端 EX 评测（需启动 Docker 与配置 LLM_API_KEY）
 uv run python -m eval.run_eval
+
+# 运行消融，结果写入 eval/ablation_report.json
+uv run python -m eval.run_ablation
 ```

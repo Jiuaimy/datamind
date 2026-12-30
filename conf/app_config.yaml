@@ -12,15 +12,15 @@ logging:
 db_meta:
   host: 127.0.0.1
   port: 3306
-  user: didilili
-  password: dili123
+  user: ${oc.env:DATAMIND_DB_USER,datamind}
+  password: ${oc.env:DATAMIND_DB_PASSWORD,""}
   database: meta
 
 db_dw:
   host: 127.0.0.1
   port: 3306
-  user: didilili
-  password: dili123
+  user: ${oc.env:DATAMIND_DB_USER,datamind}
+  password: ${oc.env:DATAMIND_DB_PASSWORD,""}
   database: dw
 
 qdrant:

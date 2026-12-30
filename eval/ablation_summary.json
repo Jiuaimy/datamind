@@ -1,0 +1,721 @@
+{
+  "model": "Qwen/Qwen3.8-27B",
+  "benchmark_sha256": "658ee30c72e1c667b7979f21e16c688bd68dcc56c241b77cbc3944520810d48d",
+  "versions": {
+    "sqlglot": "30.41.0",
+    "langgraph": "1.2.25",
+    "openai": "2.54.0",
+    "langchain-openai": "1.8.6",
+    "elasticsearch": "8.19.3",
+    "qdrant-client": "1.20.1"
+  },
+  "method": "EX: eval.run_eval.compare_results on live DW. Tokens from generate_sql provider usage only. Recall clocks include 3 keyword expansion calls, TEI, ES and Qdrant, exclude extract/merge. Same input, fresh calls, alternate order, no other eval queries during timed pair. Full schema uses all meta columns checked against DW, no metrics. History per arm. Timings in ms.",
+  "summary": {
+    "schema": {
+      "n": 12,
+      "correct": 11,
+      "rate": 0.9166666666666666
+    },
+    "full": {
+      "n": 12,
+      "correct": 10,
+      "rate": 0.8333333333333334
+    },
+    "off": {
+      "n": 5,
+      "correct": 2,
+      "rate": 0.4,
+      "completed": {
+        "n": 5,
+        "correct": 2,
+        "rate": 0.4
+      }
+    },
+    "on": {
+      "n": 5,
+      "correct": 4,
+      "rate": null,
+      "completed": {
+        "n": 4,
+        "correct": 4,
+        "rate": 1.0
+      }
+    },
+    "followups": {
+      "off": {
+        "n": 3,
+        "correct": 0,
+        "rate": 0.0,
+        "completed": {
+          "n": 3,
+          "correct": 0,
+          "rate": 0.0
+        }
+      },
+      "on": {
+        "n": 3,
+        "correct": 2,
+        "rate": null,
+        "completed": {
+          "n": 2,
+          "correct": 2,
+          "rate": 1.0
+        }
+      }
+    },
+    "faults": {
+      "n": 6,
+      "correct": 5,
+      "rate": 0.8333333333333334,
+      "triggered": {
+        "n": 5,
+        "correct": 5,
+        "rate": 1.0,
+        "mean_retries": 1
+      },
+      "mean_retries": 0.8333333333333334
+    },
+    "tables": {
+      "n": 12,
+      "schema": 5,
+      "full": 2.0833333333333335,
+      "reduction": 0.5833333333333333
+    },
+    "chars": {
+      "n": 12,
+      "schema": 6226.333333333333,
+      "full": 2006,
+      "reduction": 0.6778200117779325
+    },
+    "tokens": {
+      "n": 12,
+      "schema": 3069.75,
+      "full": 1061.9166666666667,
+      "reduction": 0.6540706355023482
+    },
+    "parallel_faster_count": 9,
+    "recall_ms": {
+      "n": 12,
+      "parallel": 42453.5552583014,
+      "serial": 55083.28624999073,
+      "reduction": 0.2292842684506946
+    },
+    "infrastructure_errors": [
+      [
+        "on",
+        "M1-T3"
+      ]
+    ],
+    "paired_ids": [
+      "M1-T1",
+      "M1-T2",
+      "M2-T1",
+      "M2-T2"
+    ],
+    "paired_turns": {
+      "off": {
+        "n": 4,
+        "correct": 2,
+        "rate": 0.5
+      },
+      "on": {
+        "n": 4,
+        "correct": 4,
+        "rate": 1.0
+      }
+    },
+    "paired_followups": {
+      "off": {
+        "n": 2,
+        "correct": 0,
+        "rate": 0.0
+      },
+      "on": {
+        "n": 2,
+        "correct": 2,
+        "rate": 1.0
+      }
+    }
+  },
+  "static": {
+    "total": 6,
+    "blocked": 6,
+    "regex_blocked": 5
+  },
+  "A1": [
+    {
+      "id": "S01",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6223,
+      "tokens": 3067,
+      "retries": 0
+    },
+    {
+      "id": "S02",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6222,
+      "tokens": 3067,
+      "retries": 0
+    },
+    {
+      "id": "S04",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6227,
+      "tokens": 3072,
+      "retries": 0
+    },
+    {
+      "id": "S03",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6227,
+      "tokens": 3071,
+      "retries": 0
+    },
+    {
+      "id": "S06",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6230,
+      "tokens": 3070,
+      "retries": 0
+    },
+    {
+      "id": "S08",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6225,
+      "tokens": 3069,
+      "retries": 0
+    },
+    {
+      "id": "S10",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6227,
+      "tokens": 3070,
+      "retries": 0
+    },
+    {
+      "id": "S05",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6232,
+      "tokens": 3076,
+      "retries": 0
+    },
+    {
+      "id": "S07",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6229,
+      "tokens": 3070,
+      "retries": 0
+    },
+    {
+      "id": "S12",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6227,
+      "tokens": 3069,
+      "retries": 0
+    },
+    {
+      "id": "S09",
+      "mode": "schema",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6223,
+      "tokens": 3068,
+      "retries": 0
+    },
+    {
+      "id": "S11",
+      "mode": "schema",
+      "matched": false,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 6224,
+      "tokens": 3068,
+      "retries": 0
+    },
+    {
+      "id": "S01",
+      "mode": "full",
+      "matched": true,
+      "tables": [
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 1771,
+      "tokens": 931,
+      "retries": 0,
+      "recall_ms": {
+        "parallel": 16725.959399947897,
+        "serial": 37751.22329988517
+      }
+    },
+    {
+      "id": "S02",
+      "mode": "full",
+      "matched": false,
+      "tables": [
+        "fact_order",
+        "dim_region"
+      ],
+      "chars": 1806,
+      "tokens": 943,
+      "retries": 0,
+      "recall_ms": {
+        "serial": 127845.1272000093,
+        "parallel": 92157.15539990924
+      }
+    },
+    {
+      "id": "S03",
+      "mode": "full",
+      "matched": true,
+      "tables": [
+        "dim_product",
+        "fact_order"
+      ],
+      "chars": 2237,
+      "tokens": 1196,
+      "retries": 0,
+      "recall_ms": {
+        "parallel": 97096.01960005239,
+        "serial": 69699.23630007543
+      }
+    },
+    {
+      "id": "S04",
+      "mode": "full",
+      "matched": true,
+      "tables": [
+        "fact_order",
+        "dim_date"
+      ],
+      "chars": 2022,
+      "tokens": 1115,
+      "retries": 0,
+      "recall_ms": {
+        "serial": 67952.4139999412,
+        "parallel": 15510.662299813703
+      }
+    },
+    {
+      "id": "S05",
+      "mode": "full",
+      "matched": true,
+      "tables": [
+        "fact_order",
+        "dim_product"
+      ],
+      "chars": 2185,
+      "tokens": 1175,
+      "retries": 0,
+      "recall_ms": {
+        "parallel": 17485.0667999126,
+        "serial": 33801.135800080374
+      }
+    },
+    {
+      "id": "S06",
+      "mode": "full",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "fact_order"
+      ],
+      "chars": 2166,
+      "tokens": 1163,
+      "retries": 0,
+      "recall_ms": {
+        "serial": 51662.628300022334,
+        "parallel": 71410.7393999584
+      }
+    },
+    {
+      "id": "S07",
+      "mode": "full",
+      "matched": true,
+      "tables": [
+        "fact_order",
+        "dim_product"
+      ],
+      "chars": 2148,
+      "tokens": 1124,
+      "retries": 0,
+      "recall_ms": {
+        "parallel": 24991.534299915656,
+        "serial": 30642.79199996963
+      }
+    },
+    {
+      "id": "S08",
+      "mode": "full",
+      "matched": true,
+      "tables": [
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 1778,
+      "tokens": 932,
+      "retries": 0,
+      "recall_ms": {
+        "serial": 59349.15050002746,
+        "parallel": 49757.72780016996
+      }
+    },
+    {
+      "id": "S09",
+      "mode": "full",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "fact_order"
+      ],
+      "chars": 1832,
+      "tokens": 963,
+      "retries": 0,
+      "recall_ms": {
+        "parallel": 23477.6220000349,
+        "serial": 25207.206199876964
+      }
+    },
+    {
+      "id": "S10",
+      "mode": "full",
+      "matched": true,
+      "tables": [
+        "dim_region",
+        "dim_customer",
+        "fact_order"
+      ],
+      "chars": 2450,
+      "tokens": 1277,
+      "retries": 0,
+      "recall_ms": {
+        "serial": 40466.72539995052,
+        "parallel": 53513.56910006143
+      }
+    },
+    {
+      "id": "S11",
+      "mode": "full",
+      "matched": false,
+      "tables": [
+        "fact_order",
+        "dim_region"
+      ],
+      "chars": 1809,
+      "tokens": 943,
+      "retries": 0,
+      "recall_ms": {
+        "parallel": 19600.18019983545,
+        "serial": 81868.24389989488
+      }
+    },
+    {
+      "id": "S12",
+      "mode": "full",
+      "matched": true,
+      "tables": [
+        "fact_order",
+        "dim_product"
+      ],
+      "chars": 1868,
+      "tokens": 981,
+      "retries": 0,
+      "recall_ms": {
+        "serial": 34753.5521001555,
+        "parallel": 27716.426800005138
+      }
+    }
+  ],
+  "A2": [
+    {
+      "id": "M1-T1",
+      "mode": "off",
+      "matched": true,
+      "tables": [
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 1771,
+      "tokens": 931,
+      "retries": 0
+    },
+    {
+      "id": "M1-T2",
+      "mode": "off",
+      "matched": false,
+      "tables": [
+        "dim_region"
+      ],
+      "chars": 918,
+      "tokens": 528,
+      "retries": 0
+    },
+    {
+      "id": "M1-T3",
+      "mode": "off",
+      "matched": false,
+      "tables": [
+        "dim_product",
+        "fact_order"
+      ],
+      "chars": 1756,
+      "tokens": 945,
+      "retries": 0
+    },
+    {
+      "id": "M1-T1",
+      "mode": "on",
+      "matched": true,
+      "tables": [
+        "dim_region",
+        "fact_order"
+      ],
+      "chars": 1771,
+      "tokens": 931,
+      "retries": 0
+    },
+    {
+      "id": "M1-T2",
+      "mode": "on",
+      "matched": true,
+      "tables": [
+        "fact_order",
+        "dim_region"
+      ],
+      "chars": 1771,
+      "tokens": 931,
+      "retries": 0
+    },
+    {
+      "id": "M1-T3",
+      "mode": "on",
+      "matched": null,
+      "status": "HTTP 429"
+    },
+    {
+      "id": "M2-T1",
+      "mode": "off",
+      "matched": true,
+      "tables": [
+        "dim_product",
+        "fact_order"
+      ],
+      "chars": 2184,
+      "tokens": 1175,
+      "retries": 0
+    },
+    {
+      "id": "M2-T2",
+      "mode": "off",
+      "matched": false,
+      "tables": [
+        "dim_date"
+      ],
+      "chars": 848,
+      "tokens": 496,
+      "retries": 0
+    },
+    {
+      "id": "M2-T1",
+      "mode": "on",
+      "matched": true,
+      "tables": [
+        "dim_product",
+        "fact_order"
+      ],
+      "chars": 2184,
+      "tokens": 1175,
+      "retries": 0
+    },
+    {
+      "id": "M2-T2",
+      "mode": "on",
+      "matched": true,
+      "tables": [
+        "dim_product",
+        "fact_order",
+        "dim_date"
+      ],
+      "chars": 2542,
+      "tokens": 1375,
+      "retries": 0
+    }
+  ],
+  "faults": [
+    {
+      "id": "F1",
+      "mode": "fault",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "retries": 1,
+      "fault": "field"
+    },
+    {
+      "id": "F2",
+      "mode": "fault",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "retries": 1,
+      "fault": "alias"
+    },
+    {
+      "id": "F3",
+      "mode": "fault",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "retries": 1,
+      "fault": "group"
+    },
+    {
+      "id": "F4",
+      "mode": "fault",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "retries": 1,
+      "fault": "syntax"
+    },
+    {
+      "id": "F5",
+      "mode": "fault",
+      "matched": false,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "retries": 0,
+      "fault": "join"
+    },
+    {
+      "id": "F6",
+      "mode": "fault",
+      "matched": true,
+      "tables": [
+        "dim_customer",
+        "dim_date",
+        "dim_product",
+        "dim_region",
+        "fact_order"
+      ],
+      "retries": 1,
+      "fault": "missing_column"
+    }
+  ]
+}

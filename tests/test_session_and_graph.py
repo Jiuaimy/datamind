@@ -1,6 +1,9 @@
 """多轮会话存储与 LangGraph 路由逻辑单元测试（离线可运行）"""
 
+import os
 import unittest
+
+os.environ.setdefault("LLM_API_KEY", "offline-test-only")
 
 from langgraph.constants import END
 

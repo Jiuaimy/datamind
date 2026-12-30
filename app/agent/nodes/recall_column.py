@@ -3,7 +3,7 @@
 
 负责根据关键词从字段向量知识库中召回候选字段
 它解决的是“用户问题可能对应哪些数据库字段”的问题
-本章的主线是：关键词扩展 -> Embedding -> Qdrant 相似度检索 -> ColumnInfo 去重
+召回流程：关键词扩展 -> Embedding -> Qdrant 相似度检索 -> ColumnInfo 去重
 """
 
 from langchain_core.output_parsers import JsonOutputParser

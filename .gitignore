@@ -61,3 +61,4 @@ Thumbs.db
 docker/embedding/
 logs/
 frontend/dist/
+/eval/ablation_report.json
